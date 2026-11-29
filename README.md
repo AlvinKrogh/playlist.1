@@ -42,6 +42,30 @@ clang -std=gnu23 -Iinclude src/shuffling_words.c src/word_sampling.c -o shufflin
 ./shuffling_words 3
 ```
 
+Reservoir-sampling flowchart:
+
+```mermaid
+flowchart TD
+    A([Start]) --> B{Is the requested sample size at most the word count?}
+    B -- No --> X[Reject the request]
+    B -- Yes --> C{Is the sample size zero?}
+    C -- Yes --> D[Return an empty sample]
+    C -- No --> E[Allocate space for n word pointers]
+    E --> F{Was allocation successful?}
+    F -- No --> X
+    F -- Yes --> G[Copy the first n word pointers into the sample]
+    G --> H[Set i to n]
+    H --> I{i is less than the word count?}
+    I -- No --> J[Return the sample]
+    I -- Yes --> K[Choose a random index j from 0 through i]
+    K --> L{Is j less than n?}
+    L -- Yes --> M[Replace sample j with word i]
+    L -- No --> N[Keep the sample unchanged]
+    M --> O[Increment i]
+    N --> O
+    O --> I
+```
+
 `two_dice_statistics` simulates two six-sided dice and prints the count and
 percentage for each possible sum. It defaults to one million rolls; pass a
 positive integer to choose another number:
