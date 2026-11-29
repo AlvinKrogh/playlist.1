@@ -10,6 +10,11 @@ tracks and writes them separated by commas. Newlines are accepted as input
 separators in either mode. Track titles may contain up to 59 characters and
 cannot contain the selected separator because escaping is not supported.
 
+The linked-list API also provides `move_song(&playlist, from, to)` to reorder a
+track. Both positions are zero-based; for example, `move_song(&playlist, 2, 1)`
+moves the third track up one position. Invalid positions leave the playlist
+unchanged.
+
 ## Run the tests
 
 With Clang installed, run:
@@ -22,4 +27,5 @@ If you use GCC, run `CC=gcc ./tests/run_tests.sh`.
 
 The test script builds and runs the linked-list unit tests and exercises the
 program with empty, short, and full playlist files, including alternate
-separators.
+separators. The unit tests also cover moving songs in both directions and
+rejecting invalid positions.
