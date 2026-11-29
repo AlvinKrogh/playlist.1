@@ -82,13 +82,15 @@ int main() {
   puts("Loaded tracks:");
   print_tracks(playlist);
 
-  // Deletion
-  size_t node_index_to_del = 4;
-  free(delete_at(&playlist, node_index_to_del));
+  // Delete the fifth track when it exists.
+  const size_t node_index_to_del = 4;
+  if (node_index_to_del < list_len(playlist))
+    free(delete_at(&playlist, node_index_to_del));
 
-  // Insertion
+  // Insert the example track at position 3, or append when the list is shorter.
   Node node = {.data = "Tarkan – Şımarık 💋", .next = nullptr};
-  insert_at(&playlist, 3, &node);
+  const size_t insert_index = list_len(playlist) < 3 ? list_len(playlist) : 3;
+  insert_at(&playlist, insert_index, &node);
 
   save_file(PLAYLIST_OUT_PATH, playlist);
 }
