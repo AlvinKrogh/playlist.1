@@ -1,7 +1,14 @@
 # Playlist
 
 This C program loads tracks from `playlist.txt`, demonstrates playlist
-operations, and writes the result to `playlist-out.txt`.
+operations, and writes the result to `playlist-out.txt`. By default, each
+track is separated by a newline.
+
+To use a different single-character separator for the playlist file, pass it
+with `-d`. For example, `./playlist -d ','` reads comma- or newline-separated
+tracks and writes them separated by commas. Newlines are accepted as input
+separators in either mode. Track titles may contain up to 59 characters and
+cannot contain the selected separator because escaping is not supported.
 
 ## Run the tests
 
@@ -14,4 +21,5 @@ With Clang installed, run:
 If you use GCC, run `CC=gcc ./tests/run_tests.sh`.
 
 The test script builds and runs the linked-list unit tests and exercises the
-program with empty, short, and full playlist files.
+program with empty, short, and full playlist files, including alternate
+separators.

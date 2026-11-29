@@ -14,61 +14,104 @@ constexpr size_t TRACK_TITLE_SIZE = 60;
 typedef char Track[TRACK_TITLE_SIZE];
 Node *playlist;
 
-/// Removes trailing newline from the line, if it exists.
-/// Note: Some lines may not have a newline, e.g., last line in a file,
-/// therefore we have to check for presence.
-char *remove_newline_if_exists(char *line) {
-  if (line[strlen(line) - 1] == '\n')
-    line[strlen(line) - 1] = '\0';
-  return line;
-}
-
-/// Reads lines from at `filename`, creates a node for each line and inserts
-/// nodes to `list`.
-Node **load_file(const char *filename, Node **list) {
-  auto f = fopen(filename, "r");
-  if (!f) {
-    perror(PLAYLIST_IN_PATH);
+static void append_track(Node **list, const char *title, size_t length) {
+  Node *new_node = malloc(sizeof(*new_node));
+  Track *data = malloc(sizeof(*data));
+  if (!new_node || !data) {
+    free(new_node);
+    free(data);
+    perror("malloc");
     exit(EXIT_FAILURE);
   }
-  char line[TRACK_TITLE_SIZE];
 
-  while (fgets(line, TRACK_TITLE_SIZE, f)) {
-    remove_newline_if_exists(line);
+  memcpy(data, title, length);
+  (*data)[length] = '\0';
+  new_node->data = data;
+  new_node->next = nullptr;
 
-    auto new_node = (Node *)malloc(sizeof(Node));
-    new_node->next = nullptr;
-    auto data = (Track *)malloc(sizeof(Track));
-    new_node->data = data;
-
-    strcpy(new_node->data, line);
-    insert_at(list, list_len(*list), new_node);
+  if (!insert_at(list, list_len(*list), new_node)) {
+    free(data);
+    free(new_node);
+    fprintf(stderr, "Could not append track to playlist\n");
+    exit(EXIT_FAILURE);
   }
+}
+
+/// Reads tracks separated by `delimiter` or a newline and inserts them to `list`.
+Node **load_file(const char *filename, Node **list, char delimiter) {
+  auto f = fopen(filename, "r");
+  if (!f) {
+    perror(filename);
+    exit(EXIT_FAILURE);
+  }
+  char title[TRACK_TITLE_SIZE];
+  size_t length = 0;
+  int ch;
+
+  while ((ch = fgetc(f)) != EOF) {
+    if (ch == delimiter || ch == '\n') {
+      append_track(list, title, length);
+      length = 0;
+      continue;
+    }
+
+    if (length >= sizeof(title) - 1) {
+      fprintf(stderr, "Track title exceeds %zu characters in %s\n",
+              sizeof(title) - 1, filename);
+      fclose(f);
+      exit(EXIT_FAILURE);
+    }
+
+    title[length++] = (char)ch;
+  }
+
+  if (ferror(f)) {
+    perror(filename);
+    fclose(f);
+    exit(EXIT_FAILURE);
+  }
+  if (length)
+    append_track(list, title, length);
+
   fclose(f);
   return list;
 }
 
-/// Saves `list` contents to the file at `filename`.
-void save_file(const char *filename, Node *list) {
+/// Saves `list` contents separated by `delimiter` to `filename`.
+void save_file(const char *filename, Node *list, char delimiter) {
   auto f = fopen(filename, "w");
+  if (!f) {
+    perror(filename);
+    exit(EXIT_FAILURE);
+  }
 
-  // Move through the list and save the tracks to the file
-  // Note: You have to cast the data to print the track to the file as follows:
-  // `*(Data *)current->data`, which is the same as `(char *)current->data`.
-  // We need this cast, because `data` is a pointer to everything (`void *`).
   Node *current = list;
+  int has_track = 0;
   while (current) {
-    fprintf(f, "%s\n", *(Track *)current->data);
+    if (has_track && fputc(delimiter, f) == EOF) {
+      perror(filename);
+      fclose(f);
+      exit(EXIT_FAILURE);
+    }
+    if (fputs((char *)current->data, f) == EOF) {
+      perror(filename);
+      fclose(f);
+      exit(EXIT_FAILURE);
+    }
+    has_track = 1;
     current = current->next;
   }
 
-  // or less efficient:
-  /* for (size_t i = 0; i < list_len(playlist); ++i) {
-    fprintf(f, "%s\n", (char *)current->data);
-    current = current->next;
-  } */
+  if (has_track && fputc('\n', f) == EOF) {
+    perror(filename);
+    fclose(f);
+    exit(EXIT_FAILURE);
+  }
 
-  fclose(f);
+  if (fclose(f) == EOF) {
+    perror(filename);
+    exit(EXIT_FAILURE);
+  }
 }
 
 void print_tracks(const Node *const playlist) {
@@ -77,8 +120,19 @@ void print_tracks(const Node *const playlist) {
     printf("%2zu: %s\n", i, (char *)current->data);
 }
 
-int main() {
-  load_file(PLAYLIST_IN_PATH, &playlist);
+int main(int argc, char **argv) {
+  char delimiter = '\n';
+  if (argc != 1) {
+    if (argc != 3 || strcmp(argv[1], "-d") != 0 ||
+        argv[2][0] == '\0' || argv[2][1] != '\0' ||
+        argv[2][0] == '\n' || argv[2][0] == '\r') {
+      fprintf(stderr, "Usage: %s [-d single-character-delimiter]\n", argv[0]);
+      return EXIT_FAILURE;
+    }
+    delimiter = argv[2][0];
+  }
+
+  load_file(PLAYLIST_IN_PATH, &playlist, delimiter);
   puts("Loaded tracks:");
   print_tracks(playlist);
 
@@ -92,5 +146,6 @@ int main() {
   const size_t insert_index = list_len(playlist) < 3 ? list_len(playlist) : 3;
   insert_at(&playlist, insert_index, &node);
 
-  save_file(PLAYLIST_OUT_PATH, playlist);
+  save_file(PLAYLIST_OUT_PATH, playlist, delimiter);
+  return EXIT_SUCCESS;
 }
