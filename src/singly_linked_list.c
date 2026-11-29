@@ -22,12 +22,18 @@ static Node *prev_node_at(Node *head, size_t n) {
 }
 
 Node *insert_at(Node **head, size_t n, Node *node) {
+  if (!head || !node)
+    return nullptr;
+  if (n > list_len(*head))
+    return nullptr;
   if (!n) {
     node->next = *head;
     *head = node;
     return node;
   }
   auto prev_node = prev_node_at(*head, n);
+  if (!prev_node)
+    return nullptr;
   auto next_node = prev_node->next;
   prev_node->next = node;
   node->next = next_node;
@@ -61,23 +67,23 @@ Node *node_at(Node *head, size_t n) {
 // Node *node_idx(Node *head, size_t n);
 
 void *delete_at(Node **head, size_t n) {
+  if (!head || !*head || n >= list_len(*head))
+    return nullptr;
+
   auto current = *head;
   if (!n) {
-    if ((*head)->next)
-      *head = current->next;
-    else
-      *head = nullptr;
-
-    return nullptr;
+    *head = current->next;
   } else {
     auto prev = prev_node_at(*head, n);
-    auto node_to_be_deleted = prev->next;
-    prev->next = node_to_be_deleted->next;
-
-    auto data = node_to_be_deleted->data;
-    free(node_to_be_deleted);
-    return data;
+    if (!prev || !prev->next)
+      return nullptr;
+    current = prev->next;
+    prev->next = current->next;
   }
+
+  auto data = current->data;
+  free(current);
+  return data;
 }
 
 Node *tail(Node *head) {
