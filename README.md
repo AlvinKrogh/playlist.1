@@ -29,3 +29,26 @@ The test script builds and runs the linked-list unit tests and exercises the
 program with empty, short, and full playlist files, including alternate
 separators. The unit tests also cover moving songs in both directions and
 rejecting invalid positions.
+
+## Additional C exercises
+
+`shuffling_words` demonstrates reservoir sampling: it selects a requested
+number of distinct words from the source array without copying the entire
+array. It uses O(n) additional memory for a sample of n words and accepts an
+optional sample count (default 3):
+
+```sh
+clang -std=gnu23 -Iinclude src/shuffling_words.c src/word_sampling.c -o shuffling_words
+./shuffling_words 3
+```
+
+`two_dice_statistics` simulates two six-sided dice and prints the count and
+percentage for each possible sum. It defaults to one million rolls; pass a
+positive integer to choose another number:
+
+```sh
+clang -std=gnu23 src/two_dice_statistics.c -o two_dice_statistics
+./two_dice_statistics 1000000
+```
+
+Both programs are included in `./tests/run_tests.sh`.
