@@ -20,6 +20,12 @@ able to modify the head of the provided linked list.
 Node *insert_at(Node **head, size_t n, Node *node);
 
 /**
+ * Moves the node at `from` to `to`; both positions are 0-indexed.
+ * @return the moved node, or `nullptr` if either position is invalid.
+ */
+Node *move_song(Node **head, size_t from, size_t to);
+
+/**
  * @return size of the list
  */
 size_t list_len(Node *head);

@@ -28,5 +28,40 @@ int main(void) {
   assert(head == nullptr);
   assert(delete_at(&head, 0) == nullptr);
 
+  Node songs[] = {
+      {.data = "First", .next = &songs[1]},
+      {.data = "Second", .next = &songs[2]},
+      {.data = "Third", .next = &songs[3]},
+      {.data = "Fourth", .next = nullptr},
+  };
+  head = &songs[0];
+
+  assert(move_song(nullptr, 0, 0) == nullptr);
+  assert(move_song(&head, 4, 0) == nullptr);
+  assert(move_song(&head, 0, 4) == nullptr);
+  assert(move_song(&head, 1, 1) == &songs[1]);
+  assert(head == &songs[0] && songs[0].next == &songs[1]);
+
+  assert(move_song(&head, 1, 3) == &songs[1]);
+  assert(head == &songs[0]);
+  assert(songs[0].next == &songs[2]);
+  assert(songs[2].next == &songs[3]);
+  assert(songs[3].next == &songs[1]);
+  assert(songs[1].next == nullptr);
+
+  assert(move_song(&head, 3, 0) == &songs[1]);
+  assert(head == &songs[1]);
+  assert(songs[1].next == &songs[0]);
+  assert(songs[0].next == &songs[2]);
+  assert(songs[2].next == &songs[3]);
+  assert(songs[3].next == nullptr);
+
+  assert(move_song(&head, 0, 3) == &songs[1]);
+  assert(head == &songs[0]);
+  assert(songs[0].next == &songs[2]);
+  assert(songs[2].next == &songs[3]);
+  assert(songs[3].next == &songs[1]);
+  assert(list_len(head) == 4);
+
   return EXIT_SUCCESS;
 }

@@ -40,6 +40,35 @@ Node *insert_at(Node **head, size_t n, Node *node) {
   return node;
 }
 
+Node *move_song(Node **head, size_t from, size_t to) {
+  if (!head)
+    return nullptr;
+
+  size_t len = list_len(*head);
+  if (from >= len || to >= len)
+    return nullptr;
+
+  Node *moving = node_at(*head, from);
+  if (from == to)
+    return moving;
+
+  if (from == 0)
+    *head = moving->next;
+  else
+    node_at(*head, from - 1)->next = moving->next;
+
+  if (to == 0) {
+    moving->next = *head;
+    *head = moving;
+  } else {
+    Node *destination = node_at(*head, to - 1);
+    moving->next = destination->next;
+    destination->next = moving;
+  }
+
+  return moving;
+}
+
 size_t list_len(Node *head) {
   auto current = head;
 
